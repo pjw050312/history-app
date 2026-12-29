@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사료를 찾아 역사를 탐구하다</title>
+  <meta name="claude:search" content="고등학생이 탐구 질문을 세우고 역사 사료를 읽고 비교해 결론을 쓰는 역사 탐구 웹앱입니다. 마지막 단계에서 서로의 의견을 올리고 비교합니다.">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 한국사 고문서 서체 (Gowun Batang, Noto Serif KR, Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FBF9F5;
+      color: #1c1917;
+    }
+    .font-serif-source {
+      font-family: 'Gowun Batang', 'Noto Serif KR', Georgia, serif;
+    }
+    .font-hanja {
+      font-family: 'Noto Serif KR', 'Gowun Batang', serif;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #fff !important; color: #000 !important; }
+    }
+      .font-hanja { font-size: 1.15rem; line-height: 2.2; }
+    @media print { header, nav, button { display: none !important; } textarea, .rounded-xl { break-inside: avoid; } textarea { field-sizing: content; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-900">
+  <div id="app"></div>
+
+  <script>
+    // --- 1. 역사 탐구 주제 목록 ---
+    const TOPICS = [
+ {
+  "id": "byungjahoran",
+  "name": "병자호란과 주화·척화 (1636~1637)",
+  "periodEra": "조선 후기 (인조 14~15년)",
+  "overview": "1636년(인조 14) 청나라 대군이 침략하여 인조와 조정 관료들은 남한산성에서 47일간 농성하였다. 김상헌의 척화파와 최명길의 주화파 사이에 치열한 논쟁이 벌어졌으며, 결국 삼전도에서 청 태종에게 항복하는 화의를 맺게 되었다.",
+  "sampleQuestions": [
+   "병자호란 당시 조선은 청나라의 침략에 어떻게 대응했을까?",
+   "주화론(최명길)과 척화론(김상헌)은 각각 어떤 현실 인식과 명분을 근거로 대립했을까?",
+   "전쟁 전과 전쟁 중의 상황은 화친에 대한 주장에 어떤 영향을 주었을까?"
+  ],
+  "defaultKeywords": [
+   "병자호란",
+   "인조",
+   "최명길",
+   "김상헌",
+   "척화론",
+   "주화론",
+   "남한산성",
+   "삼전도"
+  ]
+ },
+ {
+  "id": "hunminjeongeum",
+  "name": "세종 대 훈민정음 창제와 반포 (1443~1446)",
+  "periodEra": "조선 전기 (세종 25~28년)",
+  "overview": "세종대왕은 백성이 글을 몰라 억울함을 겪지 않도록 우리말 소리에 맞는 문자 훈민정음 28자를 친제하였다. 이에 대해 최만리 등 집현전 유학자들은 사대주의적 명분과 한자 중심 질서를 내세우며 반대 상소를 올렸다.",
+  "sampleQuestions": [
+   "세종대왕이 훈민정음을 친히 창제한 근본적인 목적과 애민정신은 어떠했을까?",
+   "집현전 최만리 등은 어떤 명분과 논리로 훈민정음 반포를 반대했을까?",
+   "훈민정음 창제 논쟁에서 왕권과 사대부 관료 집단의 문화적 가치관은 어떻게 충돌했을까?"
+  ],
+  "defaultKeywords": [
+   "세종",
+   "훈민정음",
+   "최만리",
+   "집현전",
+   "어제서문",
+   "사대",
+   "동문동궤",
+   "언문"
+  ]
+ },
+ {
+  "id": "wihwado",
+  "name": "위화도 회군 (1388)",
+  "periodEra": "고려 말 (우왕 14년)",
+  "overview": "명의 철령위 설치 통고에 고려가 요동 정벌을 결정하자 이성계는 네 가지 이유를 들어 반대하였고, 출정 뒤 위화도에서 군사를 돌려 정권을 장악하였다.",
+  "sampleQuestions": [
+   "이성계는 어떤 근거로 요동 정벌에 반대했을까?",
+   "4불가론은 현실적 판단이었을까, 정치적 명분이었을까?"
+  ],
+  "defaultKeywords": [
+   "이성계",
+   "최영",
+   "우왕",
+   "4불가론",
+   "요동 정벌",
+   "위화도"
+  ]
+ },
+ {
+  "id": "cheokhwa",
+  "name": "흥선대원군의 척화비 (1871)",
+  "periodEra": "조선 후기 (고종 8년)",
+  "overview": "병인양요와 신미양요를 겪은 뒤 흥선대원군은 서양과의 통상 수교를 거부하는 뜻을 담아 전국에 척화비를 세웠다.",
+  "sampleQuestions": [
+   "척화비는 백성에게 무엇을 알리려 했을까?",
+   "병자호란의 척화론과 척화비의 주장은 어떻게 같고 다를까?"
+  ],
+  "defaultKeywords": [
+   "흥선대원군",
+   "척화비",
+   "병인양요",
+   "신미양요",
+   "통상 수교 거부"
+  ]
+ }
+    ];
+
+    // --- 2. 전체 사료 데이터베이스 ---
+    const SOURCES = [
+ {
+  "id": "src_byungja_01",
+  "topicId": "byungjahoran",
+  "title": "최명길, 화친하는 일을 서둘러 마무리하자고 청하다",
+  "topic": "병자호란과 주화·척화 (1636~1637)",
+  "author": "최명길",
+  "period": "1636년(인조 14) 11월 15일 · 전쟁 전",
+  "category": "차자(상소) · 실록 수록",
+  "sourceOrigin": "《인조실록》 14년 11월 15일 (발췌)",
+  "holdingOrg": "현대어 풀이: 검토 중",
+  "originalText": "臣竊聞, 兩西失稔最甚, 畜疫尤慘, 明年農事, 少無可望。(…) 以此凶年, 穀價比前倍賤, 老弱啼呼, 慘不忍見云。 當此之時, 和事之完, 一日爲急。",
+  "modernTranslation": "신이 듣건대 양서(황해·평안) 지방은 흉작이 가장 심하고 가축 전염병이 더욱 참혹하여, 내년 농사는 전혀 가망이 없다고 합니다. (…) 이런 흉년에도 곡식값은 전년보다 배나 싸고, 노약자가 울부짖는 모습은 참혹하여 차마 볼 수 없다고 합니다. 이러한 때에 화친하는 일을 마무리 짓는 것이 하루가 급합니다.",
+  "vocabulary": [
+   {
+    "term": "차자(箚子)",
+    "hanja": "箚子",
+    "def": "신하가 임금에게 올리는 간단한 형식의 상소"
+   },
+   {
+    "term": "화사(和事)",
+    "hanja": "和事",
+    "def": "화친하는 일"
+   }
+  ],
+  "hanja": [
+   {
+    "char": "和",
+    "sound": "화",
+    "mean": "화할 화"
+   },
+   {
+    "char": "急",
+    "sound": "급",
+    "mean": "급할 급"
+   }
+  ],
+  "summary": "작성자가 중요하게 여긴 것은 무엇일까? 어떤 상황에서 썼을까? 이 사료만으로 알 수 없는 것은 무엇일까?",
+  "relatedFigures": [
+   "인조",
+   "최명길"
+  ],
+  "relatedConcepts": [
+   "주화론",
+   "실리외교",
+   "사직보전"
+  ],
+  "url": "https://sillok.history.go.kr/id/kpa_11411015_002"
+ },
+ {
+  "id": "src_byungja_02",
+  "topicId": "byungjahoran",
+  "title": "김상헌, 최명길이 지은 국서를 찢다",
+  "topic": "병자호란과 주화·척화 (1636~1637)",
+  "author": "김상헌 (예조판서)",
+  "period": "1637년(인조 15) 1월 18일 · 남한산성 농성 중",
+  "category": "관찬 실록",
+  "sourceOrigin": "《인조실록》 15년 1월 18일 (발췌)",
+  "holdingOrg": "현대어 풀이: 검토 중",
+  "originalText": "禮曹判書金尙憲自外入來, 見其書, 痛哭而裂破之, 仍請入對曰: \"名分旣定之後, 賊必責我以君臣之義, 不免出城之擧。一出城門, 則亦難免北轅之辱, 群臣爲殿下謀誤矣。\"",
+  "modernTranslation": "예조 판서 김상헌이 밖에서 들어와 그 글을 보고 통곡하며 찢어 버리고, 이어 임금을 마주 뵙기를 청하여 아뢰었다. \"명분이 이미 정해진 뒤에는 적은 반드시 군신의 의리를 요구할 것이니, 성을 나가는 일을 피할 수 없습니다. 한번 성문을 나서면 북쪽으로 행차하게 되는 치욕도 면하기 어려우니, 신하들이 전하를 위해 낸 계책이 잘못되었습니다.\"",
+  "vocabulary": [
+   {
+    "term": "대의(大義)",
+    "hanja": "大義",
+    "def": "사람으로서 마땅히 지켜야 할 바르고 큰 도리"
+   }
+  ],
+  "hanja": [
+   {
+    "char": "斥",
+    "sound": "척",
+    "mean": "물리칠 척"
+   },
+   {
+    "char": "義",
+    "sound": "의",
+    "mean": "옳을 의"
+   },
+   {
+    "char": "裂",
+    "sound": "렬",
+    "mean": "찢을 렬"
+   }
+  ],
+  "summary": "작성자가 중요하게 여긴 것은 무엇일까? 어떤 상황에서 썼을까? 이 사료만으로 알 수 없는 것은 무엇일까?",
+  "relatedFigures": [
+   "인조",
+   "김상헌",
+   "최명길"
+  ],
+  "relatedConcepts": [
+   "척화론",
+   "존명사대",
+   "절의"
+  ],
+  "url": "https://sillok.history.go.kr/id/kpa_11501018_001"
+ },
+ {
+  "id": "src_hunmin_01",
+  "topicId": "hunminjeongeum",
+  "title": "훈민정음 어제 서문",
+  "topic": "세종 대 훈민정음 창제와 반포 (1443~1446)",
+  "author": "세종",
+  "period": "1446년(세종 28)",
+  "category": "서문",
+  "sourceOrigin": "한국학중앙연구원 한국고전원문자료관, 『훈민정음』 해례본(간송문고 소장본) · 1446년 간행 목판본 · 끝 글자 耳는 판본 기준(한국민족문화대백과 「훈민정음」 참고)",
+  "holdingOrg": "현대어 풀이: 검토 중",
+  "originalText": "國之語音, 異乎中國, 與文字不相流通。故愚民有所欲言, 而終不得伸其情者多矣。予爲此憫然, 新制二十八字, 欲使人人易習, 便於日用耳。",
+  "modernTranslation": "나라의 말소리가 중국과 달라 문자와 서로 통하지 않는다. 그래서 어리석은 백성은 말하고 싶은 것이 있어도 끝내 제 뜻을 펴지 못하는 이가 많다. 내가 이를 가엾게 여겨 새로 스물여덟 자를 만드니, 사람마다 쉽게 익혀 날마다 쓰기에 편하게 하고자 할 따름이다.",
+  "vocabulary": [{"term":"끊어 읽기","hanja":"句讀","def":"이 문장은 끊어 읽는 방법에 따라 풀이가 달라질 수 있음"}],
+  "hanja": [
+   {
+    "char": "憫",
+    "sound": "민",
+    "mean": "가엾게 여길 민"
+   }
+  ],
+  "summary": "작성자가 중요하게 여긴 것은 무엇일까? 어떤 상황에서 썼을까? 이 사료만으로 알 수 없는 것은 무엇일까?",
+  "relatedFigures": [
+   "세종대왕",
+   "최만리",
+   "정인지"
+  ],
+  "relatedConcepts": [
+   "자주정신",
+   "애민정신",
+   "문자 민주화"
+  ],
+  "url": "https://kostma.aks.ac.kr/classic/gojunViewIframe.aspx?clsType=sabu&dataUCI=G002+CLA+KSM-WO.1446.0000-00000000.0002"
+ },
+ {
+  "id": "src_hunmin_02",
+  "topicId": "hunminjeongeum",
+  "title": "최만리 등의 언문 반대 상소 (첫머리)",
+  "topic": "세종 대 훈민정음 창제와 반포 (1443~1446)",
+  "author": "최만리 등",
+  "period": "1444년(세종 26) 2월 20일",
+  "category": "상소 · 실록 수록",
+  "sourceOrigin": "《세종실록》 26년 2월 20일 (첫머리 발췌)",
+  "holdingOrg": "현대어 풀이: 검토 중",
+  "originalText": "臣等伏覩諺文制作, 至爲神妙, 創物運智, 夐出千古。然以臣等區區管見, 尙有可疑者, 敢布危懇, 謹疏于後, 伏惟聖裁。",
+  "modernTranslation": "신들이 삼가 보니 언문을 만드신 것은 지극히 신묘하여, 새로운 것을 창조하고 지혜를 발휘하신 것이 예로부터 드물 만큼 뛰어납니다. 그러나 신들의 좁은 소견으로는 여전히 의심스러운 점이 있어, 감히 간절한 뜻을 펴 아래에 조목조목 적으니 살펴 결정해 주십시오.",
+  "vocabulary": [],
+  "hanja": [
+   {
+    "char": "疑",
+    "sound": "의",
+    "mean": "의심할 의"
+   }
+  ],
+  "summary": "작성자가 중요하게 여긴 것은 무엇일까? 어떤 상황에서 썼을까? 이 사료만으로 알 수 없는 것은 무엇일까?",
+  "relatedFigures": [
+   "최만리",
+   "세종대왕"
+  ],
+  "relatedConcepts": [
+   "사대명분론",
+   "한자 중심주의",
+   "문화 권력"
+  ],
+  "url": "https://sillok.history.go.kr/id/kda_12602020_001"
+ },
+ {
+  "id": "src_wihwa_01",
+  "topicId": "wihwado",
+  "title": "이성계의 4불가론",
+  "topic": "위화도 회군 (1388)",
+  "author": "『태조실록』 편찬자 (이성계의 발언 기록)",
+  "period": "1388년(우왕 14) 4월",
+  "category": "실록 (조선 건국 후 편찬)",
+  "sourceOrigin": "《태조실록》 권1 총서",
+  "holdingOrg": "현대어 풀이: 검토 중",
+  "originalText": "太祖曰, 今者出師, 有四不可。以小逆大, 一不可。夏月發兵, 二不可。擧國遠征, 倭乘其虛, 三不可。時方暑雨, 弓弩膠解, 大軍疾疫, 四不可。",
+  "modernTranslation": "태조(이성계)가 말하였다. \"지금 군사를 내는 데 네 가지 안 될 이유가 있습니다. 작은 나라가 큰 나라를 거스르는 것이 첫째, 여름에 군사를 일으키는 것이 둘째입니다. 온 나라가 멀리 정벌을 나가면 왜가 그 빈틈을 노릴 것이니 셋째, 덥고 비가 오는 때라 활과 쇠뇌의 아교가 풀어지고 대군이 전염병에 걸릴 것이니 넷째입니다.\"",
+  "vocabulary": [
+   {
+    "term": "출사(出師)",
+    "hanja": "出師",
+    "def": "군대를 내보냄"
+   },
+   {
+    "term": "궁노(弓弩)",
+    "hanja": "弓弩",
+    "def": "활과 쇠뇌"
+   }
+  ],
+  "hanja": [
+   {
+    "char": "逆",
+    "sound": "역",
+    "mean": "거스를 역"
+   },
+   {
+    "char": "兵",
+    "sound": "병",
+    "mean": "병사 병"
+   },
+   {
+    "char": "疫",
+    "sound": "역",
+    "mean": "전염병 역"
+   }
+  ],
+  "summary": "작성자가 중요하게 여긴 것은 무엇일까? 어떤 상황에서 썼을까? 이 사료만으로 알 수 없는 것은 무엇일까?",
+  "relatedFigures": [
+   "이성계",
+   "최영",
+   "우왕"
+  ],
+  "relatedConcepts": [
+   "4불가론",
+   "위화도 회군"
+  ],
+  "url": "https://contents.history.go.kr/mobile/hm/view.do?levelId=hm_055_0010"
+ },
+ {
+  "id": "src_cheok_01",
+  "topicId": "cheokhwa",
+  "title": "척화비 비문",
+  "topic": "흥선대원군의 척화비 (1871)",
+  "author": "작성자 미상 (흥선대원군 집권기 건립)",
+  "period": "1871년(고종 8) 건립",
+  "category": "금석문 (비석)",
+  "sourceOrigin": "척화비 비문",
+  "holdingOrg": "현대어 풀이: 검토 중",
+  "originalText": "洋夷侵犯, 非戰則和, 主和賣國。戒我萬年子孫。丙寅作, 辛未立。",
+  "modernTranslation": "서양 오랑캐가 침범하는데 싸우지 않으면 화친하는 것이요, 화친을 주장함은 나라를 파는 것이다. 우리 만대의 자손에게 경계한다. 병인년에 짓고 신미년에 세운다.",
+  "vocabulary": [
+   {
+    "term": "양이(洋夷)",
+    "hanja": "洋夷",
+    "def": "서양 오랑캐라는 뜻으로, 서양 세력을 낮춰 부른 말"
+   },
+   {
+    "term": "매국(賣國)",
+    "hanja": "賣國",
+    "def": "나라를 팖"
+   }
+  ],
+  "hanja": [
+   {
+    "char": "戰",
+    "sound": "전",
+    "mean": "싸움 전"
+   },
+   {
+    "char": "和",
+    "sound": "화",
+    "mean": "화할 화"
+   },
+   {
+    "char": "賣",
+    "sound": "매",
+    "mean": "팔 매"
+   }
+  ],
+  "summary": "작성자가 중요하게 여긴 것은 무엇일까? 어떤 상황에서 썼을까? 이 사료만으로 알 수 없는 것은 무엇일까?",
+  "relatedFigures": [
+   "흥선대원군",
+   "고종"
+  ],
+  "relatedConcepts": [
+   "척화",
+   "통상 수교 거부"
+  ],
+  "url": "https://contents.history.go.kr/mobile/kc/view.do?levelId=kc_r300830&code=kc_age_30"
+ }
+    ];
+
+    // --- 3. 로컬 브라우저 AI 키워드 변환 엔진 ---
+    function generateKeywordsFromQuestion(question, topicId) {
+      const q = question.toLowerCase();
+      
+      if (topicId === 'wihwado') return {"keywords": [{"keyword": "이성계", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "최영", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "우왕", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "4불가론", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "요동 정벌", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "위화도", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}], "tips": "사건 당시의 한자 표현으로도 검색해 보세요."};
+      if (topicId === 'cheokhwa') return {"keywords": [{"keyword": "흥선대원군", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "척화비", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "병인양요", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "신미양요", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}, {"keyword": "통상 수교 거부", "category": "추천", "note": "원문과 함께 관련성을 검토해 보세요"}], "tips": "사건 당시의 한자 표현으로도 검색해 보세요."};
+      if (topicId === 'imjinwaeran' || q.includes('임진왜란') || q.includes('이순신') || q.includes('유성룡')) {
+        return {
+          keywords: [
+            { keyword: '이순신', category: '인물', note: '관련 기록 검색' },
+            { keyword: '유성룡', category: '인물', note: '관련 기록 검색' },
+            { keyword: '난중일기', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '징비록', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '명량해전', category: '사건', note: '관련 기록 검색' },
+            { keyword: '의병', category: '개념/사상', note: '관련 기록 검색' }
+          ],
+          tips: "'삼도수군', '주사(舟師)', '격문' 등의 표현으로 검색하면 당시 지휘관들의 육필 기록을 찾을 수 있습니다."
+        };
+      }
+
+      if (topicId === 'hunminjeongeum' || q.includes('훈민정음') || q.includes('세종') || q.includes('최만리')) {
+        return {
+          keywords: [
+            { keyword: '세종', category: '인물', note: '관련 기록 검색' },
+            { keyword: '최만리', category: '인물', note: '관련 기록 검색' },
+            { keyword: '어제서문', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '집현전', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '사대(事大)', category: '개념/사상', note: '관련 기록 검색' },
+            { keyword: '동문동궤', category: '개념/사상', note: '관련 기록 검색' }
+          ],
+          tips: "'언문(諺文)', '친제(親制)', '상소' 등의 사료 용어로 검색하면 세종실록 내 찬반 격론을 정확히 찾을 수 있습니다."
+        };
+      }
+
+      if (topicId === 'donghak' || q.includes('동학') || q.includes('전봉준') || q.includes('농민')) {
+        return {
+          keywords: [
+            { keyword: '전봉준', category: '인물', note: '관련 기록 검색' },
+            { keyword: '백산격문', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '폐정개혁안', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '집강소', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '보국안민', category: '개념/사상', note: '관련 기록 검색' },
+            { keyword: '제폭구민', category: '개념/사상', note: '관련 기록 검색' }
+          ],
+          tips: "'초토사', '동학당' 등 관군 측 기록 어휘와 농민군 측 어휘를 함께 검색해 보세요."
+        };
+      }
+
+      if (topicId === 'samil_movement' || q.includes('3·1') || q.includes('독립선언') || q.includes('임시정부')) {
+        return {
+          keywords: [
+            { keyword: '독립선언서', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '대한민국임시정부', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '임시헌장', category: '제도/문서', note: '관련 기록 검색' },
+            { keyword: '민주공화제', category: '개념/사상', note: '관련 기록 검색' },
+            { keyword: '민족대표33인', category: '인물', note: '관련 기록 검색' }
+          ],
+          tips: "'자주민', '임시의정원' 등의 사료 용어로 검색하면 근대적 전환 과정을 확인할 수 있습니다."
+        };
+      }
+
+      // 기본 병자호란
+      return {
+        keywords: [
+          { keyword: '인조', category: '인물', note: '관련 기록 검색' },
+          { keyword: '최명길', category: '인물', note: '관련 기록 검색' },
+          { keyword: '김상헌', category: '인물', note: '관련 기록 검색' },
+          { keyword: '척화론', category: '개념/사상', note: '관련 기록 검색' },
+          { keyword: '주화론', category: '개념/사상', note: '관련 기록 검색' },
+          { keyword: '남한산성', category: '장소/기물', note: '관련 기록 검색' },
+          { keyword: '삼전도', category: '장소/기물', note: '관련 기록 검색' }
+                  ],
+        tips: "실록 검색 시 '강화(講和)', '국서(國書)', '화친(和親)' 등의 당시 표현으로 검색해 보세요."
+      };
+    }
+
+    // --- 4. 앱 상태 관리 (State) ---
+    const state = {
+      step: 1,
+      selectedTopicId: 'byungjahoran',
+      inquiryQuestion: '병자호란 당시 조선은 청나라의 침략에 어떻게 대응했을까?',
+      aiKeywords: [],
+      selectedKeywords: ['병자호란', '인조', '최명길', '김상헌', '척화론', '주화론', '남한산성'],
+      customKeywords: [],
+      savedSourceIds: ['src_byungja_01', 'src_byungja_02'],
+      comparisonSourceIds: ['src_byungja_01', 'src_byungja_02'],
+      activeSourceId: 'src_byungja_01',
+      searchQuery: '',
+      viewAll: false,
+      readerViewMode: 'both',
+      
+      // 7단계 탐구 보고서
+      report: {
+        studentName: '',
+        sources: [],
+        myAnswer: '',
+        reflection: ''
+      },
+
+      isSavedModalOpen: false,
+      isGuideModalOpen: false
+    };
+
+    // --- 5. 렌더링 엔진 ---
+    function render() {
+      queueMicrotask(() => paintOpinions(true));
+      const currentTopic = TOPICS.find(t => t.id === state.selectedTopicId) || TOPICS[0];
+      const activeSource = SOURCES.find(s => s.id === state.activeSourceId) || SOURCES[0];
+
+      const html = `
+        <!-- 글로벌 헤더 -->
+        <header class="bg-stone-900 text-stone-100 border-b border-stone-800 sticky top-0 z-40 shadow-sm no-print">
+          <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="setStep(1)">
+              <div class="w-9 h-9 rounded-lg bg-amber-700/80 flex items-center justify-center text-amber-200 font-serif-source font-bold text-lg">
+                史
+              </div>
+              <div>
+                <span class="font-serif-source text-base sm:text-lg font-bold text-amber-100">
+                  사료를 찾아 역사를 탐구하다
+                </span>
+                <span class="text-xs text-stone-400 hidden sm:inline ml-2">| [현재 탐구: ${currentTopic.name}]</span>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <button onclick="toggleModal('guide')" class="px-2.5 py-1.5 text-xs text-stone-300 hover:text-white bg-stone-800 rounded">
+                수업 안내
+              </button>
+              <button onclick="setStep(6)" class="px-2.5 py-1.5 text-xs text-blue-300 hover:text-white bg-stone-800 rounded">
+                사료 비교
+              </button>
+              <button onclick="toggleModal('saved')" class="px-2.5 py-1.5 text-xs text-amber-300 bg-amber-950/60 border border-amber-800 rounded">
+                내 사료함 (${state.savedSourceIds.length})
+              </button>
+              <button onclick="setStep(7)" class="px-3 py-1.5 text-xs font-bold text-stone-900 bg-amber-400 hover:bg-amber-300 rounded shadow-sm">
+                탐구 보고서 (${state.report.sources.length}건)
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- 8단계 교수·학습 네비게이션 -->
+        <nav class="bg-[#FAF7F2] border-b border-stone-200 py-2 no-print overflow-x-auto">
+          <div class="max-w-7xl mx-auto px-4 flex items-center space-x-1 min-w-max">
+            ${[
+              { s: 1, label: '1~2단계', title: '사건 제시 & 탐구 질문' },
+              { s: 3, label: '3단계', title: '키워드 탐색' },
+              { s: 4, label: '4단계', title: '사료 검색 & 탐색' },
+              { s: 5, label: '5단계', title: '사료 정독 & 읽기 지원' },
+              { s: 6, label: '6단계', title: '여러 사료 비교·검토' },
+              { s: 7, label: '7단계', title: '사료 근거 탐구 결과' },
+              { s: 8, label: '8단계', title: '탐구 결과 공유 & 비교' }
+            ].map(step => `
+              <button onclick="setStep(${step.s})" class="px-3 py-1.5 rounded-lg text-left transition-all ${
+                state.step === step.s
+                  ? 'bg-stone-900 text-white shadow-xs font-bold'
+                  : 'text-stone-700 hover:bg-stone-200'
+              }">
+                <div class="text-[10px] tracking-wider ${state.step === step.s ? 'text-amber-400' : 'text-stone-500'}">${step.label}</div>
+                <div class="text-xs truncate">${step.title}</div>
+              </button>
+            `).join('')}
+          </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+          ${renderStepContent(currentTopic, activeSource)}
+        </main>
+
+        <!-- 모달들 -->
+        ${renderModals()}
+      `;
+
+      document.getElementById('app').innerHTML = html;
+    }
+
+    function renderStepContent(currentTopic, activeSource) {
+      if (state.step === 1) {
+        return `
+          <div class="max-w-4xl mx-auto space-y-6">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 text-sm space-y-2">
+              <h2 class="font-bold text-stone-900 text-base font-serif-source">
+                1단계 · 2단계 : 역사적 사건 탐색과 나의 탐구 질문 설정
+              </h2>
+              <p class="text-stone-700 leading-relaxed">
+                역사가는 주어진 답을 외우는 것이 아니라, <strong>스스로 질문을 던지고 당대의 사료(1차 기록)를 찾아 증거를 검증하는 사람</strong>입니다.
+                아래에서 탐구하고 싶은 역사적 사건을 선택하면, 해당 사건의 사료와 비교 자료가 자동으로 연결됩니다.
+              </p>
+              <div class="text-xs text-amber-900 font-semibold pt-1">
+                💡 AI는 역사적 결론을 주지 않으며, 주제별 추천 키워드를 참고하거나, 질문을 생성형 AI에 물어 <strong>검색 키워드</strong>를 얻어 보세요.
+              </div>
+            </div>
+
+            <!-- 사건 선택 그리드 -->
+            <div class="space-y-3">
+              <h3 class="font-bold text-stone-900 text-sm">1. 탐구할 역사적 사건 선택 (클릭하여 주제 전환)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                ${TOPICS.map(t => `
+                  <div onclick="selectTopic('${t.id}')" class="p-4 rounded-xl border cursor-pointer transition-all ${
+                    state.selectedTopicId === t.id ? 'border-amber-600 bg-white ring-2 ring-amber-500/20 shadow-xs' : 'border-stone-200 bg-stone-50 hover:bg-white'
+                  }">
+                    <div class="text-[11px] text-stone-500 font-mono">${t.periodEra}</div>
+                    <div class="text-sm font-bold text-stone-900 font-serif-source mt-1">${t.name}</div>
+                    <div class="text-xs text-amber-700 font-semibold mt-1">
+                      ${state.selectedTopicId === t.id ? '● 현재 선택됨' : '선택하기'}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- 선택된 사건 배경 브리핑 -->
+              <div class="bg-white border border-stone-200 rounded-xl p-4 text-xs leading-relaxed space-y-1">
+                <div class="font-bold text-stone-800 font-sans">[${currentTopic.name} - 배경 브리핑]</div>
+                <div class="font-serif-source text-stone-800">${currentTopic.overview}</div>
+              </div>
+            </div>
+
+            <!-- 질문 만들기 -->
+            <div class="space-y-3 bg-white p-5 rounded-xl border border-stone-200">
+              <h3 class="font-bold text-stone-900 text-sm">2. 나의 탐구 질문 만들기</h3>
+              <p class="text-xs text-stone-500">추천 질문을 클릭하거나, 직접 작성하세요.</p>
+              
+              <div class="grid grid-cols-1 gap-2">
+                ${currentTopic.sampleQuestions.map((q, i) => `
+                  <button onclick="setQuestion('${q.replace(/'/g, "\\'")}')" class="text-left p-2.5 rounded-lg border text-xs transition-all ${
+                    state.inquiryQuestion === q ? 'bg-amber-50 border-amber-400 font-bold text-stone-900' : 'border-stone-200 hover:bg-stone-50'
+                  }">
+                    <span class="text-amber-700 font-bold mr-1">Q${i+1}.</span> ${q}
+                  </button>
+                `).join('')}
+              </div>
+
+              <textarea id="questionInput" rows="2" class="w-full p-3 border border-stone-300 rounded-lg text-sm font-serif-source"
+                oninput="state.inquiryQuestion = this.value" placeholder="자신의 탐구 질문을 입력하세요">${state.inquiryQuestion}</textarea>
+
+              <div class="flex justify-end pt-2">
+                <button onclick="goToStep3()" class="px-5 py-2.5 bg-stone-900 text-white text-xs font-bold rounded-lg hover:bg-stone-800">
+                  3단계 검색 키워드 탐색하기 →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.step === 3) {
+        if (!state.aiKeywords || state.aiKeywords.length === 0) {
+          const res = generateKeywordsFromQuestion(state.inquiryQuestion, state.selectedTopicId);
+          state.aiKeywords = res.keywords.map(k => ({ ...k, note: '관련 기록 검색' }));
+          state.searchTips = res.tips;
+        }
+
+        return `
+          <div class="max-w-5xl mx-auto space-y-6">
+            <div class="bg-stone-900 text-stone-100 rounded-xl p-5 space-y-2">
+              <h2 class="text-base font-bold text-amber-100 font-serif-source">
+                3단계 : 사료 검색 키워드 탐색 [주제: ${currentTopic.name}]
+              </h2>
+                <ol class="text-xs text-stone-600 list-decimal ml-5 mt-2 space-y-0.5">
+                  <li>추천 키워드를 살펴봅니다.</li><li>필요한 키워드를 선택합니다.</li>
+                  <li>새 키워드가 필요하면 생성형 AI에 물어보거나 직접 추가합니다. (AI의 제안은 내가 판단해 고릅니다)</li>
+                  <li>선택한 키워드로 4단계에서 사료를 검색합니다.</li>
+                </ol>
+              <div class="bg-stone-800 p-3 rounded-lg text-xs font-serif-source leading-relaxed">
+                <strong>학생의 AI 요청 메시지:</strong> "${state.inquiryQuestion} 관련 사료를 찾아보려고 하는데, <strong>역사적 해석이나 답변은 필요하지 않고</strong> 사료를 검색하기 위한 <strong>키워드만 추천해줘.</strong>"
+              </div>
+              <p class="text-xs text-stone-400">
+                AI는 역사적 결론을 내리지 않습니다. 추천 키워드는 주제별로 미리 준비한 목록입니다. 키워드는 검색의 출발점이며, 탐구에 활용할 키워드는 <strong>학생이 직접 선택</strong>합니다.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 space-y-3 bg-white p-5 rounded-xl border border-stone-200">
+                <h3 class="text-sm font-bold text-stone-900">추천 키워드 (클릭하여 선택/해제)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${state.aiKeywords.map(k => {
+                    const isSelected = state.selectedKeywords.includes(k.keyword);
+                    return `
+                      <div onclick="toggleKeyword('${k.keyword}')" class="p-3 rounded-lg border cursor-pointer transition-all ${
+                        isSelected ? 'border-amber-600 bg-amber-50/80 font-semibold' : 'border-stone-200 bg-stone-50'
+                      }">
+                        <div class="flex justify-between text-[11px] text-stone-500 mb-1">
+                          <span>${k.category}</span>
+                          <span>${isSelected ? '✓ 선택됨' : ''}</span>
+                        </div>
+                        <div class="text-sm text-stone-900 font-serif-source font-bold">${k.keyword}</div>
+                        <div class="text-xs text-stone-600 mt-1 leading-relaxed">${k.note}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                ${state.searchTips ? `
+                  <div class="bg-stone-50 p-3 rounded-lg border text-xs text-stone-700 mt-3 font-serif-source">
+                    <strong>사료 검색 팁:</strong> ${state.searchTips}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="space-y-4 bg-white p-5 rounded-xl border border-stone-200">
+                <h3 class="text-sm font-bold text-stone-900">선택된 키워드 목록</h3>
+                <div class="flex flex-wrap gap-1.5 p-3 bg-stone-50 rounded-lg min-h-[90px]">
+                  ${[...state.selectedKeywords, ...state.customKeywords].map(kw => `
+                    <span class="px-2.5 py-1 text-xs bg-white border border-stone-300 rounded-md flex items-center space-x-1">
+                      <span>${kw}</span>
+                      <button onclick="removeKeyword('${kw}')" class="text-stone-400 hover:text-red-500 ml-1">×</button>
+                    </span>
+                  `).join('')}
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-xs font-bold text-stone-700 block">내가 직접 키워드 추가</label>
+                  <div class="flex gap-1.5">
+                    <button onclick="copyPrompt(this)" class="px-3 py-1.5 border text-xs rounded font-bold">AI에게 물을 문장 복사</button>
+                    <input id="customKwInput" type="text" placeholder="예: 어제서문, 집현전" class="flex-1 p-1.5 text-xs border rounded" />
+                    <button onclick="addCustomKeyword()" class="px-3 py-1.5 bg-stone-800 text-white text-xs rounded font-bold">추가</button>
+                  </div>
+                </div>
+
+                <button onclick="goToStep4()" class="w-full py-2.5 bg-stone-900 text-white text-xs font-bold rounded-lg hover:bg-stone-800 mt-4">
+                  선택한 키워드로 4단계 사료 검색하기 →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.step === 4) {
+        const topicSources = SOURCES.filter(s => s.topicId === state.selectedTopicId);
+
+        return `
+          <div class="max-w-6xl mx-auto space-y-5">
+            <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
+              <div class="flex justify-between items-center">
+                <div>
+                  <h2 class="text-base font-bold text-stone-900 font-serif-source">
+                    4단계 : 역사 사료 탐색 및 검색
+                  </h2>
+                  <span class="text-xs text-stone-500">현재 탐구 주제: <strong>${currentTopic.name}</strong></span>
+                </div>
+                <div class="text-xs space-x-2">
+                  <button onclick="state.searchQuery = ''; state.viewAll = false; render();" class="px-2.5 py-1 rounded border ${!state.viewAll ? 'bg-amber-100 font-bold' : 'bg-stone-50'}">
+                    현재 주제 사료만 (${topicSources.length}건)
+                  </button>
+                  <button onclick="state.searchQuery = ''; state.viewAll = true; render();" class="px-2.5 py-1 rounded border ${state.viewAll ? 'bg-amber-100 font-bold' : 'bg-stone-50'}">
+                    전체 사료 보기 (${SOURCES.length}건)
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <input type="text" value="${state.searchQuery.trim()}" oninput="state.searchQuery = this.value; updateResults();"
+                  placeholder="인물명(예: 세종, 최만리, 이순신, 전봉준), 사건, 개념으로 검색"
+                  class="flex-1 p-2.5 border border-stone-300 rounded-lg text-xs" />
+                <button onclick="state.searchQuery = ''; render();" class="px-3 py-2 text-xs bg-stone-100 rounded">전체</button>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <span class="text-stone-500 text-[11px] self-center mr-1">빠른 검색:</span>
+                ${[...state.selectedKeywords, ...state.customKeywords].map(kw => `
+                  <button onclick="state.searchQuery = '${kw}'; render();" class="px-2 py-0.5 border rounded bg-stone-50 hover:bg-amber-50 text-xs">
+                    ${kw}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="resultGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${sourceCardsHtml()}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.step === 5) {
+        return `
+          <div class="max-w-6xl mx-auto space-y-5">
+            <div class="flex justify-between items-center bg-white p-3.5 rounded-xl border">
+              <button onclick="setStep(4)" class="text-xs text-stone-700 hover:text-black font-bold">
+                ← 4단계 사료 목록으로
+              </button>
+              <div class="flex space-x-2">
+                <button onclick="toggleSaveSource('${activeSource.id}')" class="px-3 py-1 text-xs border rounded ${
+                  state.savedSourceIds.includes(activeSource.id) ? 'bg-amber-100 font-bold' : ''
+                }">
+                  ${state.savedSourceIds.includes(activeSource.id) ? '사료함 저장됨' : '내 사료함 담기'}
+                </button>
+                <button onclick="addToReport('${activeSource.id}')" class="px-3.5 py-1 text-xs bg-stone-900 text-white font-bold rounded shadow-sm hover:bg-stone-800">
+                  내 탐구 근거로 채택 (7단계로 추가)
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-stone-900 text-stone-100 p-5 rounded-xl space-y-2">
+              <div class="text-xs text-amber-300">[${activeSource.topic.split(' ')[0]}] ${activeSource.category} · ${activeSource.period}</div>
+              <h1 class="text-xl font-bold font-serif-source text-amber-100">${activeSource.title}</h1>
+              <div class="text-xs text-stone-300">작성자: ${activeSource.author} · 출처: ${activeSource.sourceOrigin} · <a class="underline" target="_blank" rel="noopener" href="${activeSource.url}">원문 확인</a></div>
+              <button onclick="saveImage('${activeSource.id}')" class="text-xs px-2 py-1 bg-amber-200 text-stone-900 font-bold rounded">이미지로 저장</button>
+              <p class="text-xs text-stone-400 font-serif-source pt-1">${activeSource.summary}</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2 bg-white p-5 rounded-xl border space-y-3">
+                <div class="flex space-x-2 border-b pb-2 text-xs">
+                  <button onclick="state.readerViewMode = 'both'; render();" class="px-2.5 py-1 rounded ${
+                    state.readerViewMode === 'both' ? 'bg-stone-900 text-white font-bold' : 'text-stone-600'
+                  }">대조 보기</button>
+                  <button onclick="state.readerViewMode = 'modern'; render();" class="px-2.5 py-1 rounded ${
+                    state.readerViewMode === 'modern' ? 'bg-stone-900 text-white font-bold' : 'text-stone-600'
+                  }">현대어 풀이</button>
+                  <button onclick="state.readerViewMode = 'original'; render();" class="px-2.5 py-1 rounded ${
+                    state.readerViewMode === 'original' ? 'bg-stone-900 text-white font-bold' : 'text-stone-600'
+                  }">한문 원문</button>
+                </div>
+
+                ${state.readerViewMode === 'both' ? `
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                      <div class="text-xs font-bold text-amber-900">현대어 풀이</div>
+                      <div class="p-3.5 bg-stone-50 rounded border text-xs font-serif-source leading-relaxed whitespace-pre-line min-h-[300px]">
+                        ${activeSource.modernTranslation}
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="text-xs font-bold text-stone-700">원문</div>
+                      <div class="p-3.5 bg-stone-50 rounded border text-xs font-hanja leading-relaxed whitespace-pre-line min-h-[300px]">
+                        ${activeSource.originalText}
+                      </div>
+                    </div>
+                  </div>
+                ` : state.readerViewMode === 'modern' ? `
+                  <div class="p-4 bg-stone-50 rounded border text-sm font-serif-source leading-relaxed whitespace-pre-line">
+                    ${activeSource.modernTranslation}
+                  </div>
+                ` : `
+                  <div class="p-4 bg-stone-50 rounded border text-sm font-hanja leading-relaxed whitespace-pre-line">
+                    ${activeSource.originalText}
+                  </div>
+                `}
+              </div>
+
+              <div class="space-y-4 bg-white p-5 rounded-xl border">
+                <div>
+                  <h4 class="text-xs font-bold text-stone-900 border-b pb-1 mb-2">주요 어휘 사전</h4>
+                  <div class="space-y-2 max-h-[180px] overflow-y-auto">
+                    ${activeSource.vocabulary.map(v => `
+                      <div class="p-2 border rounded bg-stone-50 text-xs">
+                        <div class="font-bold text-stone-900">${v.term}</div>
+                        <div class="text-stone-600 mt-0.5">${v.def}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="text-xs font-bold text-stone-900 border-b pb-1 mb-2">한자 음·훈</h4>
+                  <div class="grid grid-cols-2 gap-1.5 max-h-[160px] overflow-y-auto">
+                    ${activeSource.hanja.map(h => `
+                      <div class="p-1.5 border rounded bg-stone-50 flex items-center space-x-2 text-xs">
+                        <div class="w-7 h-7 bg-stone-900 text-amber-200 font-hanja flex items-center justify-center font-bold rounded">
+                          ${h.char}
+                        </div>
+                        <div class="text-[11px] font-bold">${h.mean} ${h.sound}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.step === 6) {
+        const pool = SOURCES.filter(s => s.topicId === state.selectedTopicId);
+        if (pool.length < 2) return '<div class="max-w-4xl mx-auto p-5 bg-white border rounded-xl text-sm space-y-3"><p>이 주제는 검토한 사료가 1건이라 비교 활동을 할 수 없습니다.</p><button onclick="setStep(7)" class="px-3 py-1.5 bg-stone-900 text-white text-xs rounded">7단계로 이동</button></div>';
+        const sourceA = pool.find(s => s.id === state.comparisonSourceIds[0]) || pool[0];
+        const sourceB = pool.find(s => s.id === state.comparisonSourceIds[1] && s.id !== sourceA.id) || pool.find(s => s.id !== sourceA.id);
+
+        return `
+          <div class="max-w-6xl mx-auto space-y-5">
+            <div class="bg-white p-5 rounded-xl border space-y-2">
+              <div class="flex justify-between items-center">
+                <h2 class="text-base font-bold text-stone-900 font-serif-source">
+                  6단계 : 여러 사료의 비교·검토 워크벤치
+                </h2>
+                <span class="text-xs text-stone-500">현재 주제: ${currentTopic.name}</span>
+              </div>
+              <p class="text-xs text-stone-500">
+                역사는 단 하나의 기록만으로 판단할 수 없습니다. 서로 다른 입장의 두 사료를 선택하여 대조하세요.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 사료 A -->
+              <div class="bg-white p-5 rounded-xl border-2 border-stone-300 space-y-2">
+                <div class="flex justify-between items-center border-b pb-1.5">
+                  <span class="text-xs font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded">[사료 A]</span>
+                  <select onchange="state.comparisonSourceIds = ['${sourceA.id}', '${sourceB.id}']; state.comparisonSourceIds[0] = this.value; render();" class="text-xs border rounded p-1 bg-white">
+                    ${pool.filter(s => s.id !== sourceB.id).map(s => `
+                      <option value="${s.id}" ${sourceA.id === s.id ? 'selected' : ''}>[${s.topic.split(' ')[0]}] ${s.title}</option>
+                    `).join('')}
+                  </select>
+                </div>
+                <h3 class="font-bold text-stone-900 font-serif-source text-sm">${sourceA.title}</h3>
+                <div class="text-xs text-stone-500">작성자: ${sourceA.author} · ${sourceA.category}</div>
+                <div class="p-3 bg-stone-50 rounded text-xs font-serif-source max-h-[220px] overflow-y-auto">
+                  ${sourceA.modernTranslation}
+                </div>
+                <div class="text-xs text-stone-700 bg-amber-50/50 p-2 rounded">
+                  <strong>생각해 보기:</strong> ${sourceA.summary}<br><a class="underline" target="_blank" rel="noopener" href="${sourceA.url}">원문 확인</a><textarea rows="3" class="w-full border rounded p-2 mt-2 bg-white" placeholder="작성 목적과 작성자가 처한 상황" oninput="notes['${sourceA.id}']=this.value">${esc(notes[sourceA.id])}</textarea><textarea rows="2" class="w-full border rounded p-2 mt-2 bg-white" placeholder="이 사료만으로는 알기 어려운 점" oninput="notes['${sourceA.id}_limit']=this.value">${esc(notes[sourceA.id+'_limit'])}</textarea>
+                </div>
+              </div>
+
+              <!-- 사료 B -->
+              <div class="bg-white p-5 rounded-xl border-2 border-stone-300 space-y-2">
+                <div class="flex justify-between items-center border-b pb-1.5">
+                  <span class="text-xs font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded">[사료 B]</span>
+                  <select onchange="state.comparisonSourceIds = ['${sourceA.id}', '${sourceB.id}']; state.comparisonSourceIds[1] = this.value; render();" class="text-xs border rounded p-1 bg-white">
+                    ${pool.filter(s => s.id !== sourceA.id).map(s => `
+                      <option value="${s.id}" ${sourceB.id === s.id ? 'selected' : ''}>[${s.topic.split(' ')[0]}] ${s.title}</option>
+                    `).join('')}
+                  </select>
+                </div>
+                <h3 class="font-bold text-stone-900 font-serif-source text-sm">${sourceB.title}</h3>
+                <div class="text-xs text-stone-500">작성자: ${sourceB.author} · ${sourceB.category}</div>
+                <div class="p-3 bg-stone-50 rounded text-xs font-serif-source max-h-[220px] overflow-y-auto">
+                  ${sourceB.modernTranslation}
+                </div>
+                <div class="text-xs text-stone-700 bg-blue-50/50 p-2 rounded">
+                  <strong>생각해 보기:</strong> ${sourceB.summary}<br><a class="underline" target="_blank" rel="noopener" href="${sourceB.url}">원문 확인</a><textarea rows="3" class="w-full border rounded p-2 mt-2 bg-white" placeholder="작성 목적과 작성자가 처한 상황" oninput="notes['${sourceB.id}']=this.value">${esc(notes[sourceB.id])}</textarea><textarea rows="2" class="w-full border rounded p-2 mt-2 bg-white" placeholder="이 사료만으로는 알기 어려운 점" oninput="notes['${sourceB.id}_limit']=this.value">${esc(notes[sourceB.id+'_limit'])}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setStep(7)" class="px-5 py-2.5 bg-stone-900 text-white text-xs font-bold rounded-lg hover:bg-stone-800">
+                비교 내용 바탕으로 7단계 보고서 작성하기 →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.step === 7) {
+        return `
+          <div class="max-w-4xl mx-auto space-y-6">
+            <div class="flex justify-between items-center bg-white p-4 rounded-xl border no-print">
+              <div>
+                <h2 class="text-base font-bold text-stone-900 font-serif-source">
+                  7단계 : 사료를 근거로 한 나의 탐구 결과 작성
+                </h2>
+                <span class="text-xs text-stone-500">탐구 주제: <strong>${currentTopic.name}</strong></span>
+              </div>
+              <div class="flex space-x-2">
+                <button onclick="window.print()" class="px-3.5 py-1.5 bg-amber-200 text-stone-900 text-xs font-bold rounded hover:bg-amber-300">
+                  보고서 인쇄 / PDF
+                </button>
+                <button onclick="setStep(8)" class="px-4 py-1.5 bg-stone-900 text-white text-xs font-bold rounded hover:bg-stone-800">
+                  8단계 결과 공유하기 →
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 sm:p-10 rounded-2xl border-2 border-stone-300 space-y-6 font-serif-source">
+              <div class="border-b-2 border-stone-900 pb-4 space-y-2">
+                <div class="text-xs text-stone-500 font-sans">역사과 사료 탐구 학습 결과 보고서</div>
+                <h1 class="text-2xl font-bold text-stone-900">「사료를 찾아 역사를 탐구하다」</h1>
+                <div class="text-xs text-stone-600 font-sans pt-1">
+                  탐구 학생: <input type="text" placeholder="이름을 입력하세요" class="border-b border-stone-300 px-1 py-0.5 text-stone-900 font-bold"
+                    value="${state.report.studentName}" oninput="state.report.studentName = this.value" />
+                  <span class="ml-4">주제: <strong>${currentTopic.name}</strong></span>
+                </div>
+              </div>
+
+              <!-- ① 탐구 질문 -->
+              <div class="space-y-1">
+                <div class="font-sans font-bold text-xs bg-stone-900 text-white inline-block px-2 py-0.5 rounded">항목 1</div>
+                <h3 class="text-base font-bold text-stone-900">① 나의 탐구 질문</h3>
+                <div class="p-3 bg-stone-50 rounded border text-sm font-bold text-stone-900">
+                  ${state.inquiryQuestion}
+                </div>
+              </div>
+
+              <!-- ② 선택한 사료, ③ 선택 이유, ④ 확인한 근거 -->
+              <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                  <div>
+                    <div class="font-sans font-bold text-xs bg-stone-900 text-white inline-block px-2 py-0.5 rounded">항목 2~4</div>
+                    <h3 class="text-base font-bold text-stone-900 inline-block ml-2">② 선택한 사료 / ③ 선택 이유 / ④ 사료에서 확인한 근거</h3>
+                  </div>
+                  <!-- 사료 직접 추가 드롭다운 -->
+                  <div class="no-print">
+                    <select onchange="if(this.value){ addToReport(this.value); this.value=''; }" class="text-xs border rounded p-1.5 bg-stone-50">
+                      <option value="">+ 다른 사료 추가 채택...</option>
+                      ${SOURCES.filter(s => s.topicId === state.selectedTopicId).map(s => `
+                        <option value="${s.id}">[${s.topic.split(' ')[0]}] ${s.title}</option>
+                      `).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                ${state.report.sources.length === 0 ? `
+                  <div class="p-8 border-2 border-dashed border-stone-200 rounded-xl text-center text-xs text-stone-500 font-sans">
+                    아직 채택된 사료가 없습니다. 상단의 '+ 다른 사료 추가 채택'을 누르거나 4~5단계에서 '내 탐구 근거로 채택'을 눌러주세요.
+                  </div>
+                ` : state.report.sources.map((rs, idx) => {
+                  const s = SOURCES.find(item => item.id === rs.sourceId);
+                  if (!s) return '';
+                  return `
+                    <div class="p-4 border rounded-xl bg-stone-50/50 space-y-3">
+                      <div class="flex justify-between text-xs text-stone-600 font-sans">
+                        <div>
+                          <strong>[사료 ${idx+1}]</strong> ${s.title} (${s.author}, ${s.category})
+                        </div>
+                        <button onclick="removeFromReport('${s.id}')" class="text-red-600 hover:underline no-print text-[11px]">제거</button>
+                      </div>
+
+                      <div class="space-y-1 text-xs font-sans">
+                        <label class="font-bold text-stone-800">③ 사료 선택 이유:</label>
+                        <textarea rows="2" class="w-full p-2 border rounded font-serif-source text-xs"
+                          oninput="state.report.sources[${idx}].reason = this.value">${rs.reason}</textarea>
+                      </div>
+
+                      <div class="space-y-1 text-xs font-sans">
+                        <label class="font-bold text-stone-800">④ 사료에서 확인한 구체적 근거:</label>
+                        <textarea rows="3" class="w-full p-2 border rounded font-serif-source text-xs"
+                          oninput="state.report.sources[${idx}].evidence = this.value">${rs.evidence}</textarea>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- ⑤ 나의 답 -->
+              <div class="space-y-2 pt-2 border-t">
+                <div class="font-sans font-bold text-xs bg-amber-800 text-white inline-block px-2 py-0.5 rounded">항목 5</div>
+                <h3 class="text-base font-bold text-stone-900">⑤ 나의 답 (사료를 근거로 구성한 결론)</h3>
+                <textarea rows="5" class="w-full p-3 border rounded text-xs leading-relaxed font-serif-source"
+                  placeholder="사료에서 확인한 근거를 바탕으로 자신의 답을 서술하세요."
+                  oninput="state.report.myAnswer = this.value">${state.report.myAnswer}</textarea>
+              </div>
+
+              <!-- ⑥ 성찰 -->
+              <div class="space-y-2 pt-2 border-t">
+                <h4 class="text-xs font-bold text-stone-700 font-sans">⑥ AI 및 에듀테크 비판적 활용 성찰</h4>
+                <textarea rows="2" class="w-full p-2 border rounded text-xs font-sans"
+                  placeholder="AI 키워드 제안의 장점과, 왜 AI의 해석을 맹신하지 않고 사료를 직접 읽어야 했는지 느낀 점을 작성하세요."
+                  oninput="state.report.reflection = this.value">${state.report.reflection}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.step === 8) {
+        return `
+          <div class="max-w-4xl mx-auto space-y-6">
+            <div class="bg-white p-5 rounded-xl border space-y-2">
+              <h2 class="text-base font-bold text-stone-900 font-serif-source">
+                8단계 : 탐구 결과 공유 및 동료 비교 학습
+              </h2>
+              <p class="text-xs text-stone-500">
+                동일한 사건에 대해서도 <strong>어떤 사료를 선택하느냐에 따라 다양한 결론</strong>이 도출될 수 있음을 확인합니다.
+              </p>
+            </div>
+
+            <div class="p-5 bg-white border rounded-xl space-y-2">
+              <h3 class="font-bold text-sm">내 의견 올리기</h3>
+              <p class="text-xs text-stone-500">올린 글은 이 페이지를 보는 사람들에게 보입니다. 실명·학번·연락처는 쓰지 말고 별명만 쓰세요. 올린 글은 이 페이지를 보는 모든 사람에게 공개되며, 삭제가 필요하면 담당 교사에게 알려 주세요.</p>
+              <input id="opName" maxlength="20" placeholder="별명" oninput="draft.name=this.value" class="w-full border rounded p-2 text-xs">
+              <textarea id="opText" maxlength="1000" rows="4" placeholder="내 결론과 근거가 된 사료" oninput="draft.text=this.value" class="w-full border rounded p-2 text-xs"></textarea>
+              <button onclick="postOpinion()" class="text-xs px-3 py-1.5 bg-stone-900 text-white font-bold rounded">올리기</button>
+              <button onclick="setStep(7)" class="text-xs px-3 py-1.5 border rounded">내 보고서로 돌아가기</button>
+              <p id="opMsg" class="text-xs text-red-700"></p>
+            </div>
+            <h3 class="font-bold text-sm">친구들의 의견</h3>
+            <div id="opList" class="space-y-2"></div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function renderModals() {
+      return `
+        <!-- 내 사료함 모달 -->
+        ${state.isSavedModalOpen ? `
+          <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl max-w-lg w-full max-h-[80vh] flex flex-col p-5 space-y-3">
+              <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm">나의 사료 보관함 (${state.savedSourceIds.length}건)</h3>
+                <button onclick="toggleModal('saved')" class="text-stone-400 hover:text-black">✕</button>
+              </div>
+              <div class="overflow-y-auto space-y-2 flex-1">
+                ${state.savedSourceIds.length === 0 ? `
+                  <div class="p-6 text-center text-xs text-stone-400">보관함이 비어 있습니다.</div>
+                ` : state.savedSourceIds.map(id => {
+                  const s = SOURCES.find(item => item.id === id);
+                  if (!s) return '';
+                  return `
+                    <div class="p-3 border rounded text-xs space-y-1 bg-stone-50">
+                      <div class="font-bold font-serif-source">[${s.topic.split(' ')[0]}] ${s.title}</div>
+                      <div class="text-stone-500">${s.author} · ${s.category}</div>
+                      <div class="flex justify-end space-x-1 pt-1">
+                        <button onclick="openReader('${s.id}'); toggleModal('saved');" class="px-2 py-0.5 bg-stone-800 text-white rounded text-[11px]">정독</button>
+                        <button onclick="addToReport('${s.id}'); toggleModal('saved');" class="px-2 py-0.5 bg-amber-600 text-white rounded text-[11px]">보고서추가</button>
+                        <button onclick="toggleSaveSource('${s.id}');" class="px-2 py-0.5 border text-red-600 rounded text-[11px]">삭제</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- 수업 안내 모달 -->
+        ${state.isGuideModalOpen ? `
+          <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 text-xs font-serif-source leading-relaxed max-h-[85vh] overflow-y-auto">
+              <div class="flex justify-between items-center border-b pb-2 font-sans">
+                <h3 class="font-bold text-sm">수업 취지 및 AI 역할 안내</h3>
+                <button onclick="toggleModal('guide')" class="text-stone-400 hover:text-black">✕</button>
+              </div>
+              <div class="bg-amber-50 p-3 rounded text-stone-800">
+                <strong>핵심 철학 :</strong> AI는 정답이나 해석을 주지 않으며, 학생이 사료를 검색할 수 있는 <strong>출발점(키워드 제안)</strong>만 지원합니다. 사료를 직접 읽고 비교하여 결론을 내리는 주체는 <strong>학생 자신</strong>입니다.
+              </div>
+              <div>
+                <strong>역할 구분 :</strong>
+                <ul class="list-disc pl-4 mt-1 space-y-1">
+                  <li><strong>AI:</strong> 학생이 질문을 직접 입력해 검색 키워드를 제안받음</li>
+                  <li><strong>웹앱:</strong> 검증된 사료 DB 제공, 한자 음훈·어휘 사전 지원</li>
+                  <li><strong>학생:</strong> 사료 선택, 비교·검토, 사료를 근거로 한 자신의 답변 구성</li>
+                </ul>
+              </div>
+              <div class="text-right font-sans pt-2">
+                <button onclick="toggleModal('guide')" class="px-4 py-1.5 bg-stone-900 text-white font-bold rounded">확인</button>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // --- 6. 인터랙션 함수 ---
+    function setStep(s) {
+      state.step = s;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 주제 전환 시 해당 주제의 질문, 사료, 비교 사료를 완전히 일치시키는 핵심 로직
+    function selectTopic(tid) {
+      state.selectedTopicId = tid;
+      const t = TOPICS.find(item => item.id === tid);
+      if (t) {
+        state.inquiryQuestion = t.sampleQuestions[0];
+        state.selectedKeywords = [...t.defaultKeywords];
+        state.customKeywords = [];
+        state.aiKeywords = [];
+        state.searchQuery = ''; state.viewAll = false;
+
+        // 해당 주제의 사료들로 비교함과 보고서 기본값 즉시 세팅
+        const topicSources = SOURCES.filter(s => s.topicId === tid);
+        if (topicSources.length === 1) {
+          state.comparisonSourceIds = [topicSources[0].id];
+          state.activeSourceId = topicSources[0].id;
+          state.report.sources = [];
+        }
+        if (topicSources.length >= 2) {
+          state.comparisonSourceIds = [topicSources[0].id, topicSources[1].id];
+          state.activeSourceId = topicSources[0].id;
+          state.report.sources = [
+            {
+              sourceId: topicSources[0].id,
+              reason: '',
+              evidence: ''
+            },
+            {
+              sourceId: topicSources[1].id,
+              reason: '',
+              evidence: ''
+            }
+          ];
+        } else if (topicSources.length === 1) {
+          state.comparisonSourceIds = [topicSources[0].id, topicSources[0].id];
+          state.activeSourceId = topicSources[0].id;
+          state.report.sources = [{
+            sourceId: topicSources[0].id,
+            reason: '',
+            evidence: ''
+          }];
+        }
+      }
+      render();
+    }
+
+    function setQuestion(q) {
+      state.inquiryQuestion = q;
+      state.aiKeywords = [];
+      render();
+    }
+
+    function goToStep3() {
+      const res = generateKeywordsFromQuestion(state.inquiryQuestion, state.selectedTopicId);
+      state.aiKeywords = res.keywords.map(k => ({ ...k, note: '관련 기록 검색' }));
+      state.searchTips = res.tips;
+      setStep(3);
+    }
+
+    function toggleKeyword(kw) {
+      if (state.selectedKeywords.includes(kw)) {
+        state.selectedKeywords = state.selectedKeywords.filter(k => k !== kw);
+      } else {
+        state.selectedKeywords.push(kw);
+      }
+      render();
+    }
+
+    function sourceCardsHtml() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filteredSources = SOURCES.slice().sort((a, b) => kwHits(b) - kwHits(a)).filter(s => {
+        if (!q) return state.viewAll || s.topicId === state.selectedTopicId;
+        return s.title.includes(q) || s.author.includes(q) || s.modernTranslation.includes(q) || s.originalText.includes(q) || s.relatedConcepts.some(c => c.includes(q)) || s.relatedFigures.some(c => c.includes(q)) || s.topic.includes(q);
+      });
+      return (q && filteredSources.some(s => s.topicId !== state.selectedTopicId) ? `<div class="col-span-2 p-2 text-xs text-stone-500 bg-amber-50 rounded">검색 결과에 현재 주제가 아닌 다른 주제의 사료도 포함되어 있습니다. 카드 맨 위의 [주제]를 확인하세요.</div>` : '') + (filteredSources.length === 0 ? `
+                <div class="col-span-2 p-10 bg-white rounded-xl text-center text-xs text-stone-500">
+                  검색 조건에 맞는 사료가 없습니다. 상단의 '현재 주제 사료만' 또는 '전체' 버튼을 눌러보세요.
+                </div>
+              ` : filteredSources.map(s => `
+                <div class="bg-white p-5 rounded-xl border border-stone-200 flex flex-col justify-between space-y-3">
+                  <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs text-stone-500">
+                      <span>[${s.topic.split(' ')[0]}] ${s.category} · ${s.period}</span>
+                      <span class="font-mono text-[10px]">${s.holdingOrg}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-stone-900 font-serif-source">${s.title}</h3>
+                    <div class="text-xs text-stone-600">작성자: <strong>${s.author}</strong></div>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-800 font-serif-source leading-relaxed line-clamp-3">
+                      ${s.modernTranslation}
+                    </div>
+                  </div>
+
+                  <div class="flex justify-between items-center pt-2 border-t border-stone-100">
+                    <div class="flex space-x-1.5">
+                      <button onclick="toggleSaveSource('${s.id}')" class="px-2.5 py-1 text-xs border rounded ${
+                        state.savedSourceIds.includes(s.id) ? 'bg-amber-100 font-bold text-amber-900' : 'bg-white'
+                      }">
+                        ${state.savedSourceIds.includes(s.id) ? '★ 보관됨' : '☆ 사료함'}
+                      </button>
+                      <button onclick="toggleComparison('${s.id}')" class="px-2.5 py-1 text-xs border rounded ${
+                        state.comparisonSourceIds.includes(s.id) ? 'bg-blue-100 font-bold text-blue-900' : 'bg-white'
+                      }">
+                        비교 추가
+                      </button>
+                    </div>
+
+                    <button onclick="openReader('${s.id}')" class="px-3.5 py-1.5 bg-stone-900 text-white text-xs font-bold rounded">
+                      5단계 정독하기 →
+                    </button>
+                  </div>
+                </div>
+              `).join(''));
+    }
+    function updateResults() { const g = document.getElementById('resultGrid'); if (g) g.innerHTML = sourceCardsHtml(); }
+    function kwHits(x) {
+      const t = [x.title, x.author, x.modernTranslation, x.originalText, ...(x.relatedFigures || []), ...(x.relatedConcepts || [])].join(' ');
+      return state.selectedKeywords.filter(w => t.includes(w)).length;
+    }
+    function copyPrompt(btn) {
+      const p = '나의 역사 탐구 질문: "' + state.inquiryQuestion + '"\n이 질문에 맞는 사료 검색 키워드 5개와 고른 이유만 알려줘. 역사적 해석이나 정답은 말하지 마.';
+      navigator.clipboard.writeText(p).then(() => { btn.textContent = '복사됨. 생성형 AI에 붙여넣으세요'; }, () => { prompt('아래 문장을 복사하세요', p); });
+    }
+    const notes = {};
+    const esc = v => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function saveImage(id) {
+      const x = SOURCES.find(a => a.id === id), c = document.createElement('canvas'), g = c.getContext('2d');
+      const font = '24px sans-serif'; g.font = font;
+      const lines = [];
+      [x.title, x.author + ' · ' + x.period, x.sourceOrigin, '', x.originalText, '', x.modernTranslation, '', x.url].forEach(t => {
+        let line = '';
+        for (const ch of t) { if (g.measureText(line + ch).width > 920) { lines.push(line); line = ''; } line += ch; }
+        lines.push(line);
+      });
+      c.width = 1000; c.height = lines.length * 36 + 80;
+      g.fillStyle = '#fffdf7'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#1c1917'; g.font = font;
+      lines.forEach((t, i) => g.fillText(t, 40, 60 + i * 36));
+      const a = document.createElement('a'); a.download = x.title + '.png'; a.href = c.toDataURL('image/png'); a.click();
+    }
+    function addCustomKeyword() {
+      const input = document.getElementById('customKwInput');
+      if (input && input.value.trim()) {
+        const val = input.value.trim();
+        if (!state.customKeywords.includes(val)) {
+          state.customKeywords.push(val);
+        }
+        input.value = '';
+        render();
+      }
+    }
+
+    function removeKeyword(kw) {
+      state.selectedKeywords = state.selectedKeywords.filter(k => k !== kw);
+      state.customKeywords = state.customKeywords.filter(k => k !== kw);
+      render();
+    }
+
+    function goToStep4() {
+      state.searchQuery = ''; state.viewAll = false;
+      setStep(4);
+    }
+
+    function openReader(sid) {
+      state.activeSourceId = sid;
+      setStep(5);
+    }
+
+    function toggleSaveSource(sid) {
+      if (state.savedSourceIds.includes(sid)) {
+        state.savedSourceIds = state.savedSourceIds.filter(id => id !== sid);
+      } else {
+        state.savedSourceIds.push(sid);
+      }
+      render();
+    }
+
+    function toggleComparison(sid) {
+      if (state.comparisonSourceIds.includes(sid)) {
+        state.comparisonSourceIds = state.comparisonSourceIds.filter(id => id !== sid);
+      } else {
+        if (state.comparisonSourceIds.length >= 2) {
+          state.comparisonSourceIds = [state.comparisonSourceIds[1], sid];
+        } else {
+          state.comparisonSourceIds.push(sid);
+        }
+      }
+      render();
+    }
+
+    // 5단계 등에서 사료를 보고서에 근거로 채택하는 함수
+    function addToReport(sid) {
+      const s = SOURCES.find(item => item.id === sid);
+      if (!state.report.sources.some(rs => rs.sourceId === sid)) {
+        state.report.sources.push({
+          sourceId: sid,
+          reason: '',
+          evidence: ''
+        });
+      }
+      setStep(7);
+    }
+
+    function removeFromReport(sid) {
+      state.report.sources = state.report.sources.filter(rs => rs.sourceId !== sid);
+      render();
+    }
+
+    function toggleModal(type) {
+      if (type === 'saved') state.isSavedModalOpen = !state.isSavedModalOpen;
+      if (type === 'guide') state.isGuideModalOpen = !state.isGuideModalOpen;
+      render();
+    }
+
+    // 초기 실행
+    render();
+  
+    // --- 친구 의견 공유 ---
+    const draft = { name: '', text: '' };
+    // ▼ Firebase Realtime Database 주소를 따옴표 안에 붙여넣으세요 (끝의 / 는 빼도 됩니다)
+    const DB_URL = 'https://history-eeeb9-default-rtdb.firebaseio.com/';
+    const OP_URL = DB_URL.replace(/\/+$/, '') + '/opinions.json';
+    let opinions = [], opStatus = DB_URL ? 'loading' : 'local';
+    function paintOpinions(fill) {
+      const box = document.getElementById('opList');
+      if (!box) return;
+      const n = document.getElementById('opName'), t = document.getElementById('opText');
+      if (fill && n) n.value = draft.name;
+      if (fill && t) t.value = draft.text || state.report.myAnswer || '';
+      box.textContent = '';
+      const add = (cls, text, parent) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; parent.appendChild(e); return e; };
+      if (opStatus !== 'shared') add('text-xs text-red-700', opStatus === 'loading' ? '의견을 불러오는 중…' : '공유 저장소에 연결되지 않았습니다. 여기서 올린 글은 내 화면에만 잠시 보입니다.', box);
+      const list = opinions.filter(o => o.topic === state.selectedTopicId).sort((x, y) => y.at - x.at);
+      if (!list.length && opStatus !== 'loading') add('text-xs text-stone-500', '이 사건에는 아직 올라온 의견이 없습니다.', box);
+      list.forEach(o => { const c = add('p-3 bg-white border rounded text-xs', '', box); add('font-bold mb-1', o.name, c); add('whitespace-pre-wrap', o.text, c); });
+    }
+    async function postOpinion() {
+      const msg = document.getElementById('opMsg');
+      const text = (draft.text || state.report.myAnswer || '').trim();
+      if (!text) { msg.textContent = '의견을 먼저 적어 주세요.'; return; }
+      const o = { topic: state.selectedTopicId, name: draft.name.trim() || '익명', text: text, at: Date.now() };
+      try {
+        if (DB_URL) {
+          const r = await fetch(OP_URL, { method: 'POST', body: JSON.stringify(o) });
+          if (!r.ok) throw new Error(r.status);
+          await loadOpinions();
+        } else opinions.push(o);
+        draft.text = ''; state.report.myAnswer = text; msg.textContent = '';
+        paintOpinions();
+        const t = document.getElementById('opText'); if (t) t.value = '';
+      } catch (e) { msg.textContent = '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
+    }
+    async function loadOpinions() {
+      if (!DB_URL) return;
+      try {
+        const r = await fetch(OP_URL);
+        if (!r.ok) throw new Error(r.status);
+        opinions = Object.values((await r.json()) || {});
+        opStatus = 'shared';
+      } catch (e) { opStatus = 'local'; }
+      paintOpinions(false);
+    }
+    loadOpinions();
+    setInterval(() => { if (state.step === 8) loadOpinions(); }, 10000);
+
+    // --- 자동 저장 ---
+    const SAVE_KEY = 'history-app-v1';
+    const KEEP = ['step', 'selectedTopicId', 'inquiryQuestion', 'selectedKeywords', 'customKeywords', 'savedSourceIds', 'comparisonSourceIds', 'activeSourceId', 'report'];
+    function saveWork() {
+      const badge = document.getElementById('saveBadge');
+      if (badge) { badge.className = badge.className.replace('text-red-700', 'text-stone-500'); badge.textContent = '저장 중…'; }
+      let ok = true;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: Object.fromEntries(KEEP.map(k => [k, state[k]])), notes, draft })); } catch (e) { ok = false; }
+      if (badge) setTimeout(() => {
+        badge.textContent = ok ? '자동 저장됨 (이 브라우저)' : '저장 실패: 브라우저 저장 공간을 확인해 주세요';
+        if (!ok) badge.className = badge.className.replace('text-stone-500', 'text-red-700');
+      }, 400);
+    }
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (d) { Object.assign(state, d.state); Object.assign(notes, d.notes); Object.assign(draft, d.draft || {}); render(); }
+    } catch (e) {}
+    ['input', 'change', 'click'].forEach(t => document.addEventListener(t, () => setTimeout(saveWork, 0)));
+    window.addEventListener?.('pagehide', saveWork);
+    (() => { const b = document.createElement('div'); b.id = 'saveBadge'; b.className = 'fixed bottom-3 right-3 text-xs px-2 py-1 bg-white border rounded text-stone-500'; b.textContent = '자동 저장됨 (이 브라우저)'; document.body.appendChild(b); })();
+</script>
+</body>
+</html>
